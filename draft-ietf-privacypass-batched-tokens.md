@@ -302,6 +302,10 @@ Content-Length: <Length of AmortizedBatchTokenRequest>
 <Bytes containing the AmortizedBatchTokenRequest>
 ~~~
 
+How the Client reacts upon receiving a 415 (Unsupported Media Type) is left to
+deployments. For instance, it may fallback to single-token issuance as defined in
+{{RFC9578}}.
+
 ## Issuer-to-Client Response {#issuer-to-client-response}
 
 Except where specified otherwise, the client follows the same protocol as
@@ -548,6 +552,10 @@ Content-Length: <Length of GenericBatchTokenRequest>
 
 <Bytes containing the GenericBatchTokenRequest>
 ~~~
+
+How the Client reacts upon receiving a 415 (Unsupported Media Type) is left to
+deployments. For instance, it may fallback to single-token issuance as defined in
+{{RFC9578}}.
 
 ## Issuer-to-Client Response {#generic-issuer-to-client-response}
 
