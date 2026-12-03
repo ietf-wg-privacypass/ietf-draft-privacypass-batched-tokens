@@ -322,7 +322,7 @@ Content-Length: <Length of AmortizedBatchTokenRequest>
 <Bytes containing the AmortizedBatchTokenRequest>
 ~~~
 
-How the Client reacts upon receiving a 415 (Unsupported Media Type) is left to
+How the Client reacts upon receiving a 415, 422, or other failure response is left to
 deployments. For instance, it may fall back to single-token issuance if the
 Issuer supports it for the requested token type.
 
