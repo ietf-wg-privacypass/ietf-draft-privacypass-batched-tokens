@@ -555,8 +555,8 @@ The structure fields are defined as follows:
   ({{IANA_PRIVACYPASS_TOKEN_TYPES}}).
 
 - "token_request_body" is the TokenRequest defined for that token type without
-  its leading token_type field. A GenericTokenRequest is therefore encoded
-  exactly as that TokenRequest, and the token type appears once.
+  its leading token_type field, if present. A GenericTokenRequest is therefore encoded
+  exactly as that TokenRequest for TokenRequest formats that begin with the token_type field, and the token type appears once.
 
 - "generic_token_requests" is an array of GenericTokenRequest satisfying the
   above constraint.
