@@ -685,7 +685,8 @@ for single-token issuance.
 
 Implementors should be aware of the linear cost of this variant. An Issuer MAY
 reject an oversized batch or leave individual requests unissued as described
-in {{generic-issuer-to-client-response}}.
+in {{generic-issuer-to-client-response}}. The number of tokens the Issuer issues
+per batch is deployment specific ({{issuer-configuration}}).
 
 Generic Token Batch Issuance does not change the security properties of the
 batched token types. Each token inherits the security considerations of its
