@@ -168,7 +168,7 @@ ways:
 2. Issuing multiple tokens at once of different types.
 
 Both variants are needed because amortized issuance applies only to compatible
-VOPRF token types under one key, whereas generic batching covers any token type
+token types under one key, whereas generic batching covers any token type
 (including publicly verifiable tokens) and mixed-key or mixed-type batches
 without cryptographic amortization. An Issuer can support either or both
 variants depending on the token types it offers and whether amortized proof
