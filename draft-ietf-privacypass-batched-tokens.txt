@@ -5,9 +5,9 @@
 Network Working Group                                          R. Robert
 Internet-Draft                                               Phoenix R&D
 Intended status: Standards Track                              C. A. Wood
-Expires: 6 May 2027                                           T. Meunier
+Expires: 14 June 2027                                         T. Meunier
                                                               Cloudflare
-                                                         2 November 2026
+                                                        11 December 2026
 
 
                     Batched Token Issuance Protocol
@@ -17,7 +17,7 @@ Abstract
 
    This document specifies two variants of the Privacy Pass issuance
    protocol that allow for batched issuance of tokens.  These allow
-   clients to request more than one token at a time and for issuers to
+   Clients to request more than one token at a time and for Issuers to
    issue more than one token at a time.
 
 Status of This Memo
@@ -35,7 +35,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 6 May 2027.
+   This Internet-Draft will expire on 14 June 2027.
 
 Copyright Notice
 
@@ -61,39 +61,40 @@ Table of Contents
      4.1.  Optional Value
      4.2.  Variable-Size Vector Length Headers
    5.  Issuer Configuration
-   6.  Amortized Privately Verifiable Token Batch Issuance
-     6.1.  Client-to-Issuer Request
-     6.2.  Issuer-to-Client Response
-     6.3.  Finalization
-   7.  Generic Token Batch Issuance
+   6.  VOPRF(ristretto255, SHA-512) Token Type
+   7.  Amortized Privately Verifiable Token Batch Issuance
      7.1.  Client-to-Issuer Request
      7.2.  Issuer-to-Client Response
      7.3.  Finalization
-   8.  Security considerations
-     8.1.  Amortized Privately Verifiable Token Batch Issuance
-     8.2.  Generic Token Batch Issuance
-   9.  Privacy considerations
-   10. IANA considerations
-     10.1.  Token Type
-     10.2.  Media Types
-       10.2.1.  "application/private-token-amortized-batch-request"
-               media type
-       10.2.2.  "application/private-token-amortized-batch-response"
-               media type
-       10.2.3.  "application/private-token-generic-batch-request"
-               media type
-       10.2.4.  "application/private-token-generic-batch-response"
-               media type
-   11. References
-     11.1.  Normative References
-     11.2.  Informative References
+   8.  Generic Token Batch Issuance
+     8.1.  Client-to-Issuer Request
+     8.2.  Issuer-to-Client Response
+     8.3.  Finalization
+   9.  Security Considerations
+     9.1.  Amortized Privately Verifiable Token Batch Issuance
+     9.2.  Generic Token Batch Issuance
+   10. Privacy Considerations
+   11. IANA Considerations
+     11.1.  Token Type
+     11.2.  Media Types
+       11.2.1.  "application/private-token-amortized-batch-request"
+               Media Type
+       11.2.2.  "application/private-token-amortized-batch-response"
+               Media Type
+       11.2.3.  "application/private-token-generic-batch-request"
+               Media Type
+       11.2.4.  "application/private-token-generic-batch-response"
+               Media Type
+   12. References
+     12.1.  Normative References
+     12.2.  Informative References
    Appendix A.  Test Vectors
-     A.1.  Privately Verifiable Token Issuance - VOPRF (ristretto255,
+     A.1.  Privately Verifiable Token Issuance - VOPRF(ristretto255,
            SHA-512)
-     A.2.  Amortized Privately Verifiable Token Issuance - VOPRF
-           (P-384, SHA-384)
-     A.3.  Amortized Privately Verifiable Token Batch Issuance - VOPRF
-           (ristretto255, SHA-512)
+     A.2.  Amortized Privately Verifiable Token Batch Issuance -
+           VOPRF(P-384, SHA-384)
+     A.3.  Amortized Privately Verifiable Token Batch Issuance -
+           VOPRF(ristretto255, SHA-512)
      A.4.  Generic Token Batch Issuance
    Authors' Addresses
 
@@ -170,8 +171,8 @@ Table of Contents
 
    This document specifies two variants of Privacy Pass issuance
    protocols (as defined in [RFC9576]) that allow for batched issuance
-   of tokens.  This allows clients to request more than one token at a
-   time and for issuers to issue more than one token at a time.
+   of tokens.  This allows Clients to request more than one token at a
+   time and for Issuers to issue more than one token at a time.
 
    For both variants, issuance responses are specific to the Client's
    request and are not intended for reuse by HTTP caches.  For instance,
@@ -192,26 +193,21 @@ Table of Contents
    in some cases, they cannot take advantage of cryptographic
    optimizations.
 
-   The first variant (Section 6) of the issuance protocol builds upon
-   the privately verifiable issuance protocol in [RFC9578] that uses
-   VOPRF [OPRF], and allows for batched issuance of tokens and amortizes
-   the cost of zero knowledge proofs.  This allows clients to request
-   more than one token at a time and for issuers to issue more than one
-   token at a time.  In effect, amortizing private batched issuance
-   reduces the per-token cost, approaching a factor of 2 for large
-   batches.
+   The first variant, Amortized Privately Verifiable Token Batch
+   Issuance (Section 7), builds upon the Privately Verifiable Issuance
+   Protocol in [RFC9578] that uses VOPRF [OPRF], issuing tokens under
+   one key with one zero-knowledge proof, generated by the Issuer, for
+   the whole batch.
 
-   The second variant (Section 7) of the issuance protocol introduces a
-   new Client-Issuer communication method, which allows for batched
-   issuance of generic token types.  This allows clients to request more
-   than one token at a time and for issuers to issue more than one token
-   at a time.  This variant has no other effect than batching requests
-   and responses and the issuance performance remains linear.
+   The second variant, Generic Token Batch Issuance (Section 8), batches
+   requests and responses of any token type, including publicly
+   verifiable types or requests with different keys or types in one
+   batch.  Issuance performance remains linear.
 
-   This document registers a new token type (Section 10.1) that can
+   This document registers a new token type (Section 11.1) that can
    either be used with the Privately Verifiable Issuance Protocol as
-   defined in [RFC9578], or with the Amortized Privately Verifiable
-   Batch Issuance Protocol defined below.
+   defined in [RFC9578] (see Section 6), or with Amortized Privately
+   Verifiable Token Batch Issuance (Section 7).
 
 2.1.  Terminology
 
@@ -230,12 +226,12 @@ Table of Contents
    unlinkable during issuance and redemption.  The basic issuance
    protocols defined in [RFC9578], however, only allow for a single
    token to be issued at a time for every challenge.  In some cases,
-   especially where a large number of clients need to fetch a large
+   especially where a large number of Clients need to fetch a large
    number of tokens, this may introduce performance bottlenecks.
 
-   Amortized Privately Verifiable Token Issuance Section 6 improves upon
-   the basic Privately Verifiable Token issuance protocol in the
-   following key ways:
+   Amortized Privately Verifiable Token Batch Issuance (Section 7)
+   improves upon the Privately Verifiable Issuance Protocol in [RFC9578]
+   in the following key ways:
 
    1.  Issuing multiple tokens at once in response to a single
        TokenChallenge, thereby reducing the size of the proofs required
@@ -245,15 +241,22 @@ Table of Contents
        cost of the VOPRF proof generation and verification,
        respectively.
 
-   Generic Token Batch Issuance Section 7 allows for a single
-   GenericBatchTokenRequest to be sent that encompasses multiple token
-   requests.  This improves upon the basic issuance protocols defined in
-   [RFC9578] in the following key ways:
+   Generic Token Batch Issuance (Section 8) allows a single
+   GenericBatchTokenRequest to encompass multiple token requests.  This
+   improves upon the basic issuance protocols defined in [RFC9578] in
+   the following key ways:
 
    1.  Issuing multiple tokens at once of the same type with different
        keys.
 
    2.  Issuing multiple tokens at once of different types.
+
+   Both variants are needed because amortized issuance applies only to
+   compatible token types under one key, whereas generic batching covers
+   any token type (including publicly verifiable tokens) and mixed-key
+   or mixed-type batches without cryptographic amortization.  An Issuer
+   can support either or both variants depending on the token types it
+   offers and whether amortized proof cost is needed.
 
 4.  Presentation Language
 
@@ -288,9 +291,10 @@ Table of Contents
    significant ranges.  So instead of using a fixed-size length field,
    it uses a variable-size length using the variable-length integer
    encoding described in Section 16 of [RFC9000].  Receivers MUST accept
-   any valid encoding, including non-minimal encodings.  Instead of
-   presenting min and max values, the vector description simply includes
-   a V.  For example:
+   any valid integer encoding, including non-minimal encodings of a
+   length value, while still enforcing message framing and batch-size
+   limits.  Instead of presenting min and max values, the vector
+   description simply includes a V.  For example:
 
    struct {
        uint32 fixed<0..255>;
@@ -301,19 +305,32 @@ Table of Contents
 
    Clients obtain the Issuer Request URL and keys as described in
    Section 4 of [RFC9578].  The request media type identifies the
-   variant.
+   variant.  Batching leaves this configuration unchanged.  Whether an
+   Issuer supports either variant, and how many tokens it issues per
+   batch, is deployment specific.
 
-6.  Amortized Privately Verifiable Token Batch Issuance
+6.  VOPRF(ristretto255, SHA-512) Token Type
+
+   Token type 0x0005 (Section 11.1) uses the Privately Verifiable
+   Issuance Protocol defined in Section 5 of [RFC9578], with 0x0005 in
+   place of 0x0001 and the VOPRF ciphersuite identifier
+   "ristretto255-SHA512" in place of "P384-SHA384".  This applies to
+   request construction, response generation, finalization, token
+   verification, and Issuer key configuration.  This suite uses the
+   group defined in [RISTRETTO].  The suite defines Ne = Ns = 32 and Nh
+   = 64 (Section 4.1 of [OPRF]).  The authenticator length Nk is Nh.
+   The challenge digest and key identifier still use SHA-256.
+
+7.  Amortized Privately Verifiable Token Batch Issuance
 
    This section describes a batched issuance protocol for select token
    types, including 0x0001 (defined in [RFC9578]) and 0x0005 (defined in
-   this document).  This variant is more efficient than Generic Token
-   Batch Issuance defined below.  It does so by requiring the same key
-   to be used by all token requests.
+   this document).  Unlike Generic Token Batch Issuance (Section 8),
+   amortized issuance requires all token requests to use the same key.
 
-6.1.  Client-to-Issuer Request
+7.1.  Client-to-Issuer Request
 
-   Except where specified otherwise, the client follows the same
+   Except where specified otherwise, the Client follows the same
    protocol as described in [RFC9578], Section 5.1.
 
    The Client first creates a context as follows:
@@ -324,24 +341,27 @@ Table of Contents
    to the ciphersuite being used for this token version.
    SetupVOPRFClient is defined in [OPRF], Section 3.2.
 
-   Nr denotes the number of tokens the clients wants to request.  For
-   every token, the Client then creates an issuance request message for
-   a random value nonce with the input challenge and Issuer key
+   Nr denotes the number of tokens the Client requests.  For every
+   token, the Client then creates an issuance request message for a
+   random value nonce_i with the input challenge and Issuer key
    identifier as described below:
 
    nonce_i = random(32)
    challenge_digest = SHA256(challenge)
-   token_input = concat(token_type, nonce_i, challenge_digest,
+   token_input_i = concat(token_type, nonce_i, challenge_digest,
                    token_key_id)
-   blind_i, blinded_element_i = client_context.Blind(token_input)
+   blind_i, blinded_element_i = client_context.Blind(token_input_i)
 
    token_type is the 2-octet token type in the TokenChallenge
    (Section 2.1 of [AUTHSCHEME]).
 
    The above is repeated for each token to be requested.  Importantly, a
-   fresh nonce MUST be sampled each time.
+   fresh nonce MUST be sampled each time.  The Client retains the
+   inputs, blinds, and blinded elements in request order as
+   token_inputs, blinds, and blinded_elements.
 
-   The Client then creates a BatchTokenRequest structured as follows:
+   The Client then creates an AmortizedBatchTokenRequest structured as
+   follows:
 
    struct {
        uint8_t blinded_msg[Ne];
@@ -367,13 +387,13 @@ Table of Contents
       where blinded_element_i is the i-th output sequence of Blind
       invocations above.  Ne is as defined in [OPRF], Section 4.
 
-   The Client then generates an HTTP POST request to send to the Issuer
-   Request URL, with the AmortizedBatchTokenRequest as the content.  The
-   media type for this request MUST be "application/private-token-
-   amortized-batch-request".  The Issuer can use a 415 (Unsupported
-   Media Type) status code for unsupported media types.  An example
-   request for the Issuer Request URL "https://issuer.example.net/
-   request" is shown below.
+   The Client then generates an HTTP POST request (Section 9.3.3 of
+   [RFC9110]) to send to the Issuer Request URL, with the
+   AmortizedBatchTokenRequest as the content.  The media type for this
+   request MUST be "application/private-token-amortized-batch-request".
+   The Issuer can use a 415 (Unsupported Media Type) status code for
+   unsupported media types.  An example request for the Issuer Request
+   URL "https://issuer.example.net/request" is shown below.
 
    POST /request HTTP/1.1
    Host: issuer.example.net
@@ -383,44 +403,54 @@ Table of Contents
 
    <Bytes containing the AmortizedBatchTokenRequest>
 
-6.2.  Issuer-to-Client Response
+   How the Client reacts upon receiving a 415, 422, or other failure
+   response is left to deployments.  For instance, it may fall back to
+   single-token issuance if the Issuer supports it for the requested
+   token type.
 
-   Except where specified otherwise, the client follows the same
-   protocol as described in [RFC9578], Section 5.2.
+7.2.  Issuer-to-Client Response
 
-   Upon receipt of the request, the Issuer validates the following
-   conditions:
+   Except where specified otherwise, the Issuer follows [RFC9578],
+   Section 5.2.
 
-   *  The AmortizedBatchTokenRequest contains a supported token_type of
-      the privately verifiable token kind.
+   To process a request under this protocol, the Issuer validates the
+   following conditions:
+
+   *  The request Content-Type is "application/private-token-amortized-
+      batch-request" and the Issuer supports that media type.
+
+   *  The AmortizedBatchTokenRequest contains a token_type for which the
+      Issuer supports amortized issuance (0x0001 in [RFC9578] or 0x0005
+      in this document).
 
    *  The AmortizedBatchTokenRequest.truncated_token_key_id corresponds
-      to a key ID of a Public Key owned by the issuer.
+      to a key ID of a public key owned by the Issuer.
 
    *  Nr, as determined based on the size of
-      AmortizedBatchTokenRequest.blinded_msgs, is less than or equal to
-      the number of tokens that the issuer can issue in a single batch.
+      AmortizedBatchTokenRequest.blinded_msgs, is at least one and less
+      than or equal to the number of tokens that the Issuer can issue in
+      a single batch.
 
    If any of these conditions is not met, the Issuer rejects the
    request.
 
-   The Issuer then tries to deseralize the i-th element of
+   The Issuer then tries to deserialize the i-th element of
    AmortizedBatchTokenRequest.blinded_msgs using DeserializeElement from
    Section 2.1 of [OPRF], yielding blinded_element_i of type Element.
    If this fails for any of the AmortizedBatchTokenRequest.blinded_msgs
    values, the Issuer rejects the request.  Otherwise, if the Issuer is
-   willing to produce a token to the Client, the issuer forms a list of
+   willing to produce a token to the Client, the Issuer forms a list of
    Element values, denoted blinded_elements, and computes a blinded
    response as follows:
 
-   server_context = SetupVOPRFServer(ciphersuiteID, skI, pkI)
+   server_context = SetupVOPRFServer(ciphersuiteID, skI)
 
    evaluated_elements, proof =
-     BlindEvaluateBatch(skI, pkI, blinded_elements)
+     server_context.BlindEvaluateBatch(skI, pkI, blinded_elements)
 
    ciphersuiteID is the ciphersuite identifier from [OPRF] corresponding
    to the ciphersuite being used for this token version.
-   SetupVOPRFServer is defined in [OPRF], Section 3.2.  The issuer uses
+   SetupVOPRFServer is defined in [OPRF], Section 3.2.  The Issuer uses
    a list of blinded elements to compute in the proof generation step.
    The BlindEvaluateBatch function is a batch-oriented version of the
    BlindEvaluate function described in [OPRF], Section 3.3.2.  The
@@ -451,12 +481,11 @@ Table of Contents
      return evaluatedElements, proof
 
    The computational complexity of BlindEvaluateBatch is linear in the
-   number of evaluations Nr.  However, the amortization of proof
-   generation across all Nr evaluations reduces the practical cost by
-   approximately half that of Nr individual token issuance operations as
-   Nr increases.
+   number of evaluations Nr.  The Issuer computes one evaluation per
+   token and one proof per batch.  The per-token saving depends on the
+   implementation and batch size.
 
-   The Issuer then creates a AmortizedBatchTokenResponse structured as
+   The Issuer then creates an AmortizedBatchTokenResponse structured as
    follows:
 
    struct {
@@ -473,7 +502,8 @@ Table of Contents
    *  "evaluated_msgs" is a list of Nr serialized elements, each of
       length Ne bytes and computed as
       SerializeElement(evaluated_element_i), where evaluated_element_i
-      is the i-th output of BlindEvaluate.
+      is the i-th element returned in evaluated_elements by
+      BlindEvaluateBatch.
 
    *  "evaluated_proof" is the (Ns+Ns)-octet serialized proof, which is
       a pair of Scalar values, computed as
@@ -492,28 +522,28 @@ Table of Contents
 
    <Bytes containing the AmortizedBatchTokenResponse>
 
-6.3.  Finalization
+7.3.  Finalization
 
    Upon receipt, the Client handles the response and, if successful,
-   deserializes the body values
+   deserializes the content values
    AmortizedBatchTokenResponse.evaluated_msgs and
    AmortizedBatchTokenResponse.evaluated_proof, yielding
-   evaluated_elements and proof.  If deserialization of either value
-   fails, the Client aborts the protocol.  Otherwise, the Client
-   processes the response as follows:
+   evaluated_elements and proof.  If deserialization fails or the number
+   of evaluated elements differs from Nr, the Client aborts.  Otherwise,
+   the Client processes the response as follows:
 
- authenticator_values = client_context.FinalizeBatch(token_input, blind,
-                          evaluated_elements, blinded_elements, proof)
+   authenticator_values = client_context.FinalizeBatch(
+       token_inputs, blinds, evaluated_elements, blinded_elements,
+       pkI, proof)
 
-   The FinalizeBatch function is a batched variant of the Finalize
-   function as defined in [OPRF], Section 3.3.2.  FinalizeBatch accepts
-   lists of evaluated elements and blinded elements as input parameters,
-   and is implemented as described below:
+   The FinalizeBatch function is a batched variant of Finalize
+   (Section 3.3.2 of [OPRF]).  I2OSP is defined in Section 1.2 of
+   [OPRF].
 
   Input:
 
-    PrivateInput input
-    Scalar blind
+    PrivateInput inputs[Nr]
+    Scalar blinds[Nr]
     Element evaluatedElements[Nr]
     Element blindedElements[Nr]
     Element pkS
@@ -529,15 +559,16 @@ Table of Contents
 
   Errors: VerifyError
 
-  def FinalizeBatch(input, blind,
-    evaluatedElements, blindedElements, pks, proof):
+  def FinalizeBatch(inputs, blinds,
+    evaluatedElements, blindedElements, pkS, proof):
     if VerifyProof(G.Generator(), pkS, blindedElements,
                    evaluatedElements, proof) == false:
       raise VerifyError
 
     output = nil
-    for evaluatedElement in evaluatedElements:
-      N = G.ScalarInverse(blind) * evaluatedElement
+    for i in range(Nr):
+      input = inputs[i]
+      N = G.ScalarInverse(blinds[i]) * evaluatedElements[i]
       unblindedElement = G.SerializeElement(N)
       hashInput = I2OSP(len(input), 2) || input ||
                   I2OSP(len(unblindedElement), 2) || unblindedElement ||
@@ -549,7 +580,7 @@ Table of Contents
    If this succeeds, the Client then constructs Nr Token values, where
    authenticator is the i-th Nh-byte length slice of
    authenticator_values that corresponds to nonce, the i-th nonce that
-   was sampled in Section 6.1:
+   was sampled in Section 7.1:
 
    struct {
        uint16_t token_type; /* 0x0001 or 0x0005 */
@@ -565,47 +596,52 @@ Table of Contents
    If the FinalizeBatch function fails, the Client aborts the protocol.
    Token verification works exactly as specified in [RFC9578].
 
-7.  Generic Token Batch Issuance
+8.  Generic Token Batch Issuance
 
    This section describes an issuance protocol mechanism for issuing
    multiple tokens in one round trip between Client and Issuer.  A
    generic batch token request can contain token requests for any token
    type.
 
-7.1.  Client-to-Issuer Request
+8.1.  Client-to-Issuer Request
 
    The Client first generates all of the individual TokenRequest
    structures that are intended to be batched together.  This request
    creation follows the protocol describing issuance, such as [RFC9578],
    Section 5.1 or [RFC9578], Section 6.1.
 
-   The Client then creates a GenericBatchedTokenRequest structure as
+   The Client then creates a GenericBatchTokenRequest structure as
    follows:
 
    struct {
        uint16_t token_type;
        select (token_type) {
            case (0x0001): /* VOPRF(P-384, SHA-384), RFC 9578 */
-               TokenRequest token_request;
+               TokenRequestBody token_request_body;
            case (0x0002): /* Blind RSA (2048-bit), RFC 9578 */
-               TokenRequest token_request;
+               TokenRequestBody token_request_body;
            case (0x0005): /* VOPRF(ristretto255, SHA-512), RFC XXXX */
-               TokenRequest token_request;
+               TokenRequestBody token_request_body;
            case (other): /* Other registered token types */
-               TokenRequest token_request;
-       }
+               TokenRequestBody token_request_body;
+       };
    } GenericTokenRequest;
 
    struct {
        GenericTokenRequest generic_token_requests<V>;
-   } GenericBatchTokenRequest
+   } GenericBatchTokenRequest;
 
    The structure fields are defined as follows:
 
    *  GenericTokenRequest's "token_type" is a 2-octet integer.  The
       value represents the token type from the IANA Privacy Pass Token
-      Types Registry ([IANA_PRIVACYPASS_TOKEN_TYPES]).  The rest of the
-      structure follows with the TokenRequest based on that type.
+      Types registry ([IANA_PRIVACYPASS_TOKEN_TYPES]).
+
+   *  "token_request_body" is the TokenRequest defined for that token
+      type without its leading token_type field, if present.  A
+      GenericTokenRequest is therefore encoded exactly as that
+      TokenRequest for TokenRequest formats that begin with the
+      token_type field, and the token type appears once.
 
    *  "generic_token_requests" is an array of GenericTokenRequest
       satisfying the above constraint.
@@ -626,13 +662,21 @@ Table of Contents
 
    <Bytes containing the GenericBatchTokenRequest>
 
-7.2.  Issuer-to-Client Response
+   How the Client reacts upon receiving a 415, 422, or other failure
+   response is left to deployments.  For instance, it may fall back to
+   single-token issuance if the Issuer supports it for the requested
+   token type.
 
-   The Issuer then tries to deserialize the first 2 bytes of the i-th
-   element of GenericBatchTokenRequest.generic_token_requests.  If this
-   is not a token type registered with IANA, the Issuer rejects the
-   request.  The issuer creates a GenericBatchTokenResponse structured
-   as follows:
+8.2.  Issuer-to-Client Response
+
+   If the request Content-Type is not "application/private-token-
+   generic-batch-request" or the Issuer does not support that media
+   type, it rejects the request.  The Issuer then tries to deserialize
+   the first 2 bytes of the i-th element of
+   GenericBatchTokenRequest.generic_token_requests.  If this is not a
+   token type the Issuer supports, the Issuer rejects the request, as it
+   cannot determine where the next element starts.  The Issuer creates a
+   GenericBatchTokenResponse structured as follows:
 
    struct {
        uint16_t token_type;
@@ -645,7 +689,7 @@ Table of Contents
                TokenResponse token_response;
            case (other): /* Other token types */
                TokenResponse token_response;
-       }
+       };
    } GenericTokenResponse;
 
    struct {
@@ -655,16 +699,24 @@ Table of Contents
 
    struct {
        OptionalTokenResponse optional_token_responses<V>;
-   } GenericBatchTokenResponse
+   } GenericBatchTokenResponse;
 
    For each request in GenericBatchTokenRequest.generic_token_requests,
-   the issuer generates a TokenResponse according to the token type.
+   the Issuer generates a TokenResponse according to the token type.
    GenericBatchTokenResponse.optional_token_responses is a variable-size
    vector of OptionalTokenResponses.
-   OptionalTokenResponse.token_response is an optional TokenResponse (as
-   specified in Section 4.1), where an absence of TokenResponse
-   indicates that the Issuer failed or refused to issue the associated
-   TokenRequest.
+   OptionalTokenResponse.generic_token_response is an optional
+   GenericTokenResponse (as specified in Section 4.1), where an absence
+   of GenericTokenResponse indicates that the Issuer failed or refused
+   to issue the associated TokenRequest.
+
+   If the Issuer issues some but not all tokens, it returns a successful
+   response with an absent value at each unissued token's position.  For
+   instance, an Issuer can refuse requests for tokens of the same token
+   type that refer to more than one truncated_token_key_id.
+
+   If the Issuer decides not to issue any tokens, it rejects the
+   request.
 
    The Issuer returns a successful HTTP response (e.g., 200) containing
    a GenericBatchTokenResponse, with the content type set as
@@ -678,47 +730,58 @@ Table of Contents
 
    <Bytes containing the GenericBatchTokenResponse>
 
-   If the Issuer issues some but not all tokens, it returns a successful
-   response in which the unissued tokens are absent.  For instance, an
-   Issuer can refuse requests for tokens of the same token type that
-   refer to more than one truncated_token_key_id.
+8.3.  Finalization
 
-   If the Issuer decides not to issue any tokens, it rejects the
-   request.
-
-7.3.  Finalization
-
-   The Client processes each element of
+   The Client rejects a response unless it contains one element per
+   request and each present element has the corresponding request's
+   token type.  It processes each element of
    GenericBatchTokenResponse.optional_token_responses in request order.
    If the response is absent, the Client MUST skip it and continue with
    the next element.  Otherwise, the Client deserializes and finalizes
    the TokenResponse using the matching TokenRequest and the procedure
    defined by the token type.
 
-8.  Security considerations
+9.  Security Considerations
 
-8.1.  Amortized Privately Verifiable Token Batch Issuance
+9.1.  Amortized Privately Verifiable Token Batch Issuance
 
    Implementors should be aware of the security considerations described
    in [OPRF], Section 7.2.3 and implement mitigation mechanisms.
-   Application can mitigate this issue by limiting the number of clients
-   and limiting the number of token requests per client per key.
+   Applications can mitigate this issue by limiting the number of
+   Clients and limiting the number of token requests per Client per key.
 
-   An Issuer can use the same key for single-token and batched issuance.
-   These limits then apply to both.
+   An Issuer can use the same key for single-token and amortized
+   issuance of the same token type, for instance while its Clients
+   gradually adopt batching.  These limits then apply to the tokens
+   issued under that key in both modes combined.  Section 5.5 of
+   [RFC9578] forbids reusing Issuer keys in other protocols.  This
+   document does not treat amortized issuance as another protocol in
+   that sense: it runs the same VOPRF with the same ciphersuite, key,
+   token inputs, and token format.  Single-token issuance already
+   computes its proof with GenerateProof over one-element lists, and
+   Section 3.3.2 of [OPRF] describes larger lists as the way to batch
+   evaluations under one proof.
 
-8.2.  Generic Token Batch Issuance
+   Section 7.2.1 of [OPRF] states that the existing security proofs
+   cover one key without batching, and that no security analysis is
+   available for the VOPRF with batching or with multiple server keys.
+   This document does not close that gap, which applies to amortized
+   issuance whether or not the key is also used for single-token
+   issuance.
 
-   Implementors should be aware of the inherent linear cost of this
-   token type.  An Issuer MAY ignore GenericTokenRequest if the number
-   of tokens per request is past a limit.
+9.2.  Generic Token Batch Issuance
+
+   Implementors should be aware of the linear cost of this variant.  An
+   Issuer MAY reject an oversized batch or leave individual requests
+   unissued as described in Section 8.2.  The number of tokens the
+   Issuer issues per batch is deployment specific (Section 5).
 
    Generic Token Batch Issuance does not change the security properties
    of the batched token types.  Each token inherits the security
    considerations of its token type, for instance Section 7 of [RFC9578]
    for type 0x0002 tokens (Blind RSA, 2048-bit).
 
-9.  Privacy considerations
+10.  Privacy Considerations
 
    The privacy considerations described in Section 6 of [RFC9576] apply
    to both variants.  The Issuer observes which token requests are
@@ -727,22 +790,26 @@ Table of Contents
    issuance timing can contribute to the side channels described in
    Section 6.3 of [RFC9576].
 
-10.  IANA considerations
+   Vector lengths admit more than one encoding (Section 4.2).  The
+   encoding a Client chooses can distinguish its implementation, so
+   Clients SHOULD use the shortest encoding.
+
+11.  IANA Considerations
 
    This section contains IANA codepoint allocation requests.
 
-10.1.  Token Type
+11.1.  Token Type
 
    RFC EDITOR: please replace "RFC XXXX" with the RFC number of this
    document, and 0x0005 with the value assigned by IANA, throughout this
    document.
 
-   This document updates the "Token Type" Registry (Section 6.2 of
-   [AUTHSCHEME]) with the following entry:
+   This document updates the "Privacy Pass Token Types" registry
+   (Section 6.2 of [AUTHSCHEME]) with the following entry:
 
    *  Value: 0x0005 (suggested)
 
-   *  Name: VOPRF (ristretto255, SHA-512)
+   *  Name: VOPRF(ristretto255, SHA-512)
 
    *  Token Structure: As defined in Section 2.2 of [AUTHSCHEME]
 
@@ -764,15 +831,11 @@ Table of Contents
 
    *  Change controller: IETF
 
-   *  Reference: [RFC9578], Section 5
+   *  Reference: RFC XXXX, [RFC9578], Section 5
 
    *  Notes: None
 
-   The VOPRF (ristretto255, SHA-512) ciphersuite is defined in
-   Section 4.1 of [OPRF] and uses the ristretto255 group defined in
-   [RISTRETTO].
-
-10.2.  Media Types
+11.2.  Media Types
 
    The following entries should be added to the IANA "media types"
    registry:
@@ -788,20 +851,20 @@ Table of Contents
    The templates for these entries are listed below and the reference
    should be this RFC.
 
-10.2.1.  "application/private-token-amortized-batch-request" media type
+11.2.1.  "application/private-token-amortized-batch-request" Media Type
 
    Type name:  application
    Subtype name:  private-token-amortized-batch-request
    Required parameters:  N/A
    Optional parameters:  N/A
    Encoding considerations:  "binary"
-   Security considerations:  see Section 8
+   Security considerations:  see Section 9
    Interoperability considerations:  N/A
    Published specification:  this specification
    Applications that use this media type:  Applications that want to
       issue or facilitate issuance of Privacy Pass Amortized Privately
-      Verifiable tokens as defined in Section 6, including Privacy Pass
-      issuer applications themselves.
+      Verifiable tokens as defined in Section 7, including Privacy Pass
+      Issuer applications themselves.
    Fragment identifier considerations:  N/A
    Additional information:  Magic number(s):  N/A
                             Deprecated alias names for this type:  N/A
@@ -814,20 +877,20 @@ Table of Contents
    Author:  see Authors' Addresses section
    Change controller:  IETF
 
-10.2.2.  "application/private-token-amortized-batch-response" media type
+11.2.2.  "application/private-token-amortized-batch-response" Media Type
 
    Type name:  application
    Subtype name:  private-token-amortized-batch-response
    Required parameters:  N/A
    Optional parameters:  N/A
    Encoding considerations:  "binary"
-   Security considerations:  see Section 8
+   Security considerations:  see Section 9
    Interoperability considerations:  N/A
    Published specification:  this specification
    Applications that use this media type:  Applications that want to
       issue or facilitate issuance of Privacy Pass Amortized Privately
-      Verifiable tokens as defined in Section 6, including Privacy Pass
-      issuer applications themselves.
+      Verifiable tokens as defined in Section 7, including Privacy Pass
+      Issuer applications themselves.
    Fragment identifier considerations:  N/A
    Additional information:  Magic number(s):  N/A
                             Deprecated alias names for this type:  N/A
@@ -840,19 +903,19 @@ Table of Contents
    Author:  see Authors' Addresses section
    Change controller:  IETF
 
-10.2.3.  "application/private-token-generic-batch-request" media type
+11.2.3.  "application/private-token-generic-batch-request" Media Type
 
    Type name:  application
    Subtype name:  private-token-generic-batch-request
    Required parameters:  N/A
    Optional parameters:  N/A
    Encoding considerations:  "binary"
-   Security considerations:  see Section 8
+   Security considerations:  see Section 9
    Interoperability considerations:  N/A
    Published specification:  this specification
    Applications that use this media type:  Applications that want to
       issue or facilitate issuance of Privacy Pass Generic tokens as
-      defined in Section 7, including Privacy Pass issuer applications
+      defined in Section 8, including Privacy Pass Issuer applications
       themselves.
    Fragment identifier considerations:  N/A
    Additional information:  Magic number(s):  N/A
@@ -866,19 +929,19 @@ Table of Contents
    Author:  see Authors' Addresses section
    Change controller:  IETF
 
-10.2.4.  "application/private-token-generic-batch-response" media type
+11.2.4.  "application/private-token-generic-batch-response" Media Type
 
    Type name:  application
    Subtype name:  private-token-generic-batch-response
    Required parameters:  N/A
    Optional parameters:  N/A
    Encoding considerations:  "binary"
-   Security considerations:  see Section 8
+   Security considerations:  see Section 9
    Interoperability considerations:  N/A
    Published specification:  this specification
    Applications that use this media type:  Applications that want to
       issue or facilitate issuance of Privacy Pass Generic tokens as
-      defined in Section 7, including Privacy Pass issuer applications
+      defined in Section 8, including Privacy Pass Issuer applications
       themselves.
    Fragment identifier considerations:  N/A
    Additional information:  Magic number(s):  N/A
@@ -892,15 +955,20 @@ Table of Contents
    Author:  see Authors' Addresses section
    Change controller:  IETF
 
-11.  References
+12.  References
 
-11.1.  Normative References
+12.1.  Normative References
 
    [AUTHSCHEME]
               Pauly, T., Valdez, S., and C. A. Wood, "The Privacy Pass
               HTTP Authentication Scheme", RFC 9577,
               DOI 10.17487/RFC9577, June 2024,
               <https://www.rfc-editor.org/rfc/rfc9577>.
+
+   [IANA_PRIVACYPASS_TOKEN_TYPES]
+              "IANA Privacy Pass Token Types Registry", n.d.,
+              <https://www.iana.org/assignments/privacy-pass/privacy-
+              pass.xhtml#token-type>.
 
    [OPRF]     Davidson, A., Faz-Hernandez, A., Sullivan, N., and C. A.
               Wood, "Oblivious Pseudorandom Functions (OPRFs) Using
@@ -921,6 +989,15 @@ Table of Contents
               DOI 10.17487/RFC9000, May 2021,
               <https://www.rfc-editor.org/rfc/rfc9000>.
 
+   [RFC9110]  Fielding, R., Ed., Nottingham, M., Ed., and J. Reschke,
+              Ed., "HTTP Semantics", STD 97, RFC 9110,
+              DOI 10.17487/RFC9110, June 2022,
+              <https://www.rfc-editor.org/rfc/rfc9110>.
+
+   [RFC9576]  Davidson, A., Iyengar, J., and C. A. Wood, "The Privacy
+              Pass Architecture", RFC 9576, DOI 10.17487/RFC9576, June
+              2024, <https://www.rfc-editor.org/rfc/rfc9576>.
+
    [RFC9578]  Celi, S., Davidson, A., Valdez, S., and C. A. Wood,
               "Privacy Pass Issuance Protocols", RFC 9578,
               DOI 10.17487/RFC9578, June 2024,
@@ -936,34 +1013,23 @@ Table of Contents
               decaf448 Groups", RFC 9496, DOI 10.17487/RFC9496, December
               2023, <https://www.rfc-editor.org/rfc/rfc9496>.
 
-11.2.  Informative References
+12.2.  Informative References
 
    [HTTP3]    Bishop, M., Ed., "HTTP/3", RFC 9114, DOI 10.17487/RFC9114,
               June 2022, <https://www.rfc-editor.org/rfc/rfc9114>.
-
-   [IANA_PRIVACYPASS_TOKEN_TYPES]
-              "IANA Privacy Pass Token Types Registry", n.d.,
-              <https://www.iana.org/assignments/privacy-pass/privacy-
-              pass.xhtml#token-type>.
 
    [RFC9111]  Fielding, R., Ed., Nottingham, M., Ed., and J. Reschke,
               Ed., "HTTP Caching", STD 98, RFC 9111,
               DOI 10.17487/RFC9111, June 2022,
               <https://www.rfc-editor.org/rfc/rfc9111>.
 
-   [RFC9576]  Davidson, A., Iyengar, J., and C. A. Wood, "The Privacy
-              Pass Architecture", RFC 9576, DOI 10.17487/RFC9576, June
-              2024, <https://www.rfc-editor.org/rfc/rfc9576>.
-
 Appendix A.  Test Vectors
 
-   This section includes test vectors for the two issuance protocols
-   specified in this document.  Appendix A.3 contains test vectors for
-   Amortized Privately Verifiable Token Batch Issuance (0x0005), and
-   Appendix A.4 contains test vectors for Generic Token Batch Issuance.
+   Appendix A.1 covers single-token issuance for 0x0005.  Appendix A.2
+   and Appendix A.3 cover amortized issuance for 0x0001 and 0x0005,
+   respectively.  Appendix A.4 covers generic issuance.
 
-A.1.  Privately Verifiable Token Issuance - VOPRF (ristretto255, SHA-
-      512)
+A.1.  Privately Verifiable Token Issuance - VOPRF(ristretto255, SHA-512)
 
    The test vectors below list the following values:
 
@@ -971,19 +1037,26 @@ A.1.  Privately Verifiable Token Issuance - VOPRF (ristretto255, SHA-
       (Section 2.1 of [OPRF]) and represented as a hexadecimal string.
 
    *  pkS: The Issuer Public Key, serialized according to the encoding
-      in Section 10.1.
+      in Section 11.1.
 
    *  token_challenge: A randomly generated TokenChallenge structure,
-      represented as a hexadecimal string. nonce: The 32-byte Client
-      nonce generated according to Section 6.1, represented as a
-      hexadecimal string. blind: The blind used when computing the OPRF
-      blinded message, serialized using SerializeScalar (Section 2.1 of
-      [OPRF]) and represented as a hexadecimal string. token_request:
-      The TokenRequest message constructed according to Section 6.1,
-      represented as a hexadecimal string. token_response: The
-      TokenResponse message constructed according to Section 6.2,
-      represented as a hexadecimal string. token: The output token from
-      the protocol, represented as a hexadecimal string.
+      represented as a hexadecimal string.
+
+   *  nonce: The 32-byte Client nonce generated according to Section 5.1
+      of [RFC9578], represented as a hexadecimal string.
+
+   *  blind: The blind used when computing the OPRF blinded message,
+      serialized using SerializeScalar (Section 2.1 of [OPRF]) and
+      represented as a hexadecimal string.
+
+   *  token_request: The TokenRequest message constructed according to
+      Section 5.1 of [RFC9578], represented as a hexadecimal string.
+
+   *  token_response: The TokenResponse message constructed according to
+      Section 5.2 of [RFC9578], represented as a hexadecimal string.
+
+   *  token: The output token from the protocol, represented as a
+      hexadecimal string.
 
    // Test vector 1:
    skS:
@@ -1224,8 +1297,8 @@ A.1.  Privately Verifiable Token Issuance - VOPRF (ristretto255, SHA-
    cb7133a0b72fdf912089bf66a977f97c88badb9976f0e20a7c138f991cf4963d2
    0e1768
 
-A.2.  Amortized Privately Verifiable Token Issuance - VOPRF (P-384, SHA-
-      384)
+A.2.  Amortized Privately Verifiable Token Batch Issuance - VOPRF(P-384,
+      SHA-384)
 
    The test vector below lists the following values:
 
@@ -1238,18 +1311,19 @@ A.2.  Amortized Privately Verifiable Token Issuance - VOPRF (P-384, SHA-
    *  token_challenge: A randomly generated TokenChallenge structure,
       represented as a hexadecimal string.
 
-   *  nonces: An array of 32-byte client nonces generated according to
-      Section 6.1, represented as a hexadecimal string.
+   *  nonces: An array of 32-byte Client nonces generated according to
+      Section 7.1, represented as a hexadecimal string.
 
    *  blinds: An array of blinds used when computing the OPRF blinded
       message, serialized using SerializeScalar from Section 2.1 of
       [OPRF] and represented as a hexadecimal string.
 
    *  token_request: The AmortizedBatchTokenRequest message constructed
-      according to Section 6.1, represented as a hexadecimal string.
+      according to Section 7.1, represented as a hexadecimal string.
 
-   *  token_response: The BatchedTokenResponse message constructed
-      according to Section 6.2, represented as a hexadecimal string.
+   *  token_response: The AmortizedBatchTokenResponse message
+      constructed according to Section 7.2, represented as a hexadecimal
+      string.
 
    *  tokens: An array of output Tokens from the protocol, represented
       as a hexadecimal string.
@@ -1881,8 +1955,8 @@ A.2.  Amortized Privately Verifiable Token Issuance - VOPRF (P-384, SHA-
      f8bb213afbe9b2790151db3683b3ba4865e71aa2b0e6f60c500e30995217e88
      b772caa1f5b26f94e4766872d764656e268c274ce0
 
-A.3.  Amortized Privately Verifiable Token Batch Issuance - VOPRF
-      (ristretto255, SHA-512)
+A.3.  Amortized Privately Verifiable Token Batch Issuance -
+      VOPRF(ristretto255, SHA-512)
 
    The test vector below lists the following values:
 
@@ -1890,23 +1964,24 @@ A.3.  Amortized Privately Verifiable Token Batch Issuance - VOPRF
       Section 2.1 of [OPRF] and represented as a hexadecimal string.
 
    *  pkS: The Issuer Public Key, serialized according to the encoding
-      in Section 10.1.
+      in Section 11.1.
 
    *  token_challenge: A randomly generated TokenChallenge structure,
       represented as a hexadecimal string.
 
-   *  nonces: An array of 32-byte client nonces generated according to
-      Section 6.1, represented as a hexadecimal string.
+   *  nonces: An array of 32-byte Client nonces generated according to
+      Section 7.1, represented as a hexadecimal string.
 
    *  blinds: An array of blinds used when computing the OPRF blinded
       message, serialized using SerializeScalar from Section 2.1 of
       [OPRF] and represented as a hexadecimal string.
 
    *  token_request: The AmortizedBatchTokenRequest message constructed
-      according to Section 6.1, represented as a hexadecimal string.
+      according to Section 7.1, represented as a hexadecimal string.
 
-   *  token_response: The BatchedTokenResponse message constructed
-      according to Section 6.2, represented as a hexadecimal string.
+   *  token_response: The AmortizedBatchTokenResponse message
+      constructed according to Section 7.2, represented as a hexadecimal
+      string.
 
    *  tokens: An array of output Tokens from the protocol, represented
       as a hexadecimal string.
@@ -2554,7 +2629,7 @@ A.4.  Generic Token Batch Issuance
       hexadecimal string. - pkS: The Issuer Public Key, serialized
       according to the encoding in [RFC9578], Section 8.2.1. -
       token_challenge: A randomly generated TokenChallenge structure,
-      represented as a hexadecimal string. - nonce: The 32-byte client
+      represented as a hexadecimal string. - nonce: The 32-byte Client
       nonce generated according to [RFC9578], Section 5, represented as
       a hexadecimal string. - blind: The blind used when computing the
       OPRF blinded message, serialized using SerializeScalar from
@@ -2567,7 +2642,7 @@ A.4.  Generic Token Batch Issuance
       pkS: The Issuer Public Key, serialized according to the encoding
       in [RFC9578], Section 8.2.2. - token_challenge: A randomly
       generated TokenChallenge structure, represented as a hexadecimal
-      string. - nonce: The 32-byte client nonce generated according to
+      string. - nonce: The 32-byte Client nonce generated according to
       [RFC9578], Section 6, represented as a hexadecimal string. -
       blind: The blind used when computing the blind RSA blinded
       message, represented as a hexadecimal string. - salt: The randomly
@@ -2579,26 +2654,26 @@ A.4.  Generic Token Batch Issuance
       type 0x0005 - skS: The Issuer Private Key, serialized using
       SerializeScalar from Section 2.1 of [OPRF] and represented as a
       hexadecimal string. - pkS: The Issuer Public Key, serialized
-      according to the encoding in [RFC9578], Section 8.2.1. -
-      token_challenge: A randomly generated TokenChallenge structure,
-      represented as a hexadecimal string. - nonce: The 32-byte client
-      nonce generated according to [RFC9578], Section 5, represented as
-      a hexadecimal string. - blind: The blind used when computing the
-      OPRF blinded message, serialized using SerializeScalar from
-      Section 2.1 of [OPRF] and represented as a hexadecimal string. -
-      token: The output Token from the protocol, represented as a
-      hexadecimal string.
+      according to the encoding in Section 11.1. - token_challenge: A
+      randomly generated TokenChallenge structure, represented as a
+      hexadecimal string. - nonce: The 32-byte Client nonce generated
+      according to [RFC9578], Section 5, represented as a hexadecimal
+      string. - blind: The blind used when computing the OPRF blinded
+      message, serialized using SerializeScalar from Section 2.1 of
+      [OPRF] and represented as a hexadecimal string. - token: The
+      output Token from the protocol, represented as a hexadecimal
+      string.
 
-   *  token_request: The AmortizedBatchTokenRequest message constructed
-      according to Section 7.1, represented as a hexadecimal string.
+   *  token_request: The GenericBatchTokenRequest message constructed
+      according to Section 8.1, represented as a hexadecimal string.
 
-   *  token_response: The BatchedTokenResponse message constructed
-      according to Section 7.2, represented as a hexadecimal string.
+   *  token_response: The GenericBatchTokenResponse message constructed
+      according to Section 8.2, represented as a hexadecimal string.
 
-   Note to implementers: Generic batched token is an issuance protocol
-   that does not define a token type.  You should decide which test
-   vectors is required for your implementation.  The batch for each test
-   vector is the following
+   Note to implementers: Generic Token Batch Issuance does not define a
+   token type.  You should decide which test vectors are required for
+   your implementation.  The batch for each test vector is the
+   following:
 
    *  Test vector 1: [0x0001]
 
