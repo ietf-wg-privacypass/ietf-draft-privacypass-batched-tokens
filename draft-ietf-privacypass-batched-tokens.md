@@ -728,7 +728,7 @@ following entry:
 * Nk: 64
 * Nid: 32
 * Change controller: IETF
-* Reference: RFC XXXX, {{RFC9578, Section 5}}
+* Reference: RFC XXXX, {{ristretto255-token-type}}
 * Notes: None
 
 ## Media Types
