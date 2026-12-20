@@ -1049,7 +1049,7 @@ svg {
 </tr></thead>
 <tfoot><tr>
 <td class="left">Robert, et al.</td>
-<td class="center">Expires 14 June 2027</td>
+<td class="center">Expires 23 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1062,12 +1062,12 @@ svg {
 <dd class="internet-draft">draft-ietf-privacypass-batched-tokens-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-12-11" class="published">11 December 2026</time>
+<time datetime="2026-12-20" class="published">20 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Standards Track</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-06-14">14 June 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-23">23 June 2027</time></dd>
 <dt class="label-authors">Authors:</dt>
 <dd class="authors">
 <div class="author">
@@ -1111,7 +1111,7 @@ one token at a time and for Issuers to issue more than one token at a time.<a hr
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 14 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 23 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1533,7 +1533,8 @@ struct {
 <span><a href="https://rfc-editor.org/rfc/rfc9578#section-4" class="relref">Section 4</a> of [<a href="#RFC9578" class="cite xref">RFC9578</a>]</span>. The request media type identifies the variant.
 Batching leaves this configuration unchanged. Whether an Issuer supports
 either variant, and how many tokens it issues per batch, is deployment
-specific.<a href="#section-5-1" class="pilcrow">¶</a></p>
+specific. An Issuer can communicate its batch size limit to Clients through
+out-of-band configuration. This limit can change over time.<a href="#section-5-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="ristretto255-token-type">
@@ -1642,8 +1643,8 @@ Content-Length: &lt;Length of AmortizedBatchTokenRequest&gt;
 </pre><a href="#section-7.1-14" class="pilcrow">¶</a>
 </div>
 <p id="section-7.1-15">How the Client reacts upon receiving a 415, 422, or other failure response is left to
-deployments. For instance, it may fall back to single-token issuance if the
-Issuer supports it for the requested token type.<a href="#section-7.1-15" class="pilcrow">¶</a></p>
+deployments. For instance, it may retry with a smaller batch or fall back
+to single-token issuance if the Issuer supports it for the requested token type.<a href="#section-7.1-15" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="issuer-to-client-response">
@@ -1924,8 +1925,8 @@ Content-Length: &lt;Length of GenericBatchTokenRequest&gt;
 </pre><a href="#section-8.1-7" class="pilcrow">¶</a>
 </div>
 <p id="section-8.1-8">How the Client reacts upon receiving a 415, 422, or other failure response is left to
-deployments. For instance, it may fall back to single-token issuance if the
-Issuer supports it for the requested token type.<a href="#section-8.1-8" class="pilcrow">¶</a></p>
+deployments. For instance, it may retry with a smaller batch or fall back
+to single-token issuance if the Issuer supports it for the requested token type.<a href="#section-8.1-8" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="generic-issuer-to-client-response">
@@ -1935,13 +1936,15 @@ Issuer supports it for the requested token type.<a href="#section-8.1-8" class="
         </h3>
 <p id="section-8.2-1">If the request Content-Type is not
 "application/private-token-generic-batch-request" or the Issuer does not support
-that media type, it rejects the request. The Issuer then tries to deserialize
-the first 2 bytes of the i-th element of
+that media type, it rejects the request. If
+GenericBatchTokenRequest.generic_token_requests is empty, the Issuer rejects
+the request.<a href="#section-8.2-1" class="pilcrow">¶</a></p>
+<p id="section-8.2-2">The Issuer then tries to deserialize the first 2 bytes of the i-th element of
 GenericBatchTokenRequest.generic_token_requests. If this is not a token type the
 Issuer supports, the Issuer rejects the request, as it cannot determine where
 the next element starts.
-The Issuer creates a GenericBatchTokenResponse structured as follows:<a href="#section-8.2-1" class="pilcrow">¶</a></p>
-<div class="lang-tls sourcecode" id="section-8.2-2">
+The Issuer creates a GenericBatchTokenResponse structured as follows:<a href="#section-8.2-2" class="pilcrow">¶</a></p>
+<div class="lang-tls sourcecode" id="section-8.2-3">
 <pre>
 struct {
     uint16_t token_type;
@@ -1965,33 +1968,33 @@ struct {
 struct {
     OptionalTokenResponse optional_token_responses&lt;V&gt;;
 } GenericBatchTokenResponse;
-</pre><a href="#section-8.2-2" class="pilcrow">¶</a>
+</pre><a href="#section-8.2-3" class="pilcrow">¶</a>
 </div>
-<p id="section-8.2-3">For each request in GenericBatchTokenRequest.generic_token_requests, the
+<p id="section-8.2-4">For each request in GenericBatchTokenRequest.generic_token_requests, the
 Issuer generates a TokenResponse according to the token type.
 GenericBatchTokenResponse.optional_token_responses is a variable-size vector of
 OptionalTokenResponses. OptionalTokenResponse.generic_token_response is an optional
 GenericTokenResponse (as specified in <a href="#optional-value" class="auto internal xref">Section 4.1</a>), where an absence of
 GenericTokenResponse indicates that the Issuer failed or refused to issue the
-associated TokenRequest.<a href="#section-8.2-3" class="pilcrow">¶</a></p>
-<p id="section-8.2-4">If the Issuer issues some but not all tokens, it returns a successful response
+associated TokenRequest.<a href="#section-8.2-4" class="pilcrow">¶</a></p>
+<p id="section-8.2-5">If the Issuer issues some but not all tokens, it returns a successful response
 with an absent value at each unissued token's position. For instance, an Issuer can refuse
 requests for tokens of the same token type that refer to more than one
-<code>truncated_token_key_id</code>.<a href="#section-8.2-4" class="pilcrow">¶</a></p>
-<p id="section-8.2-5">If the Issuer decides not to issue any tokens, it rejects the request.<a href="#section-8.2-5" class="pilcrow">¶</a></p>
-<p id="section-8.2-6">The Issuer returns a successful HTTP response (e.g., 200) containing a
+<code>truncated_token_key_id</code>.<a href="#section-8.2-5" class="pilcrow">¶</a></p>
+<p id="section-8.2-6">If the Issuer decides not to issue any tokens, it rejects the request.<a href="#section-8.2-6" class="pilcrow">¶</a></p>
+<p id="section-8.2-7">The Issuer returns a successful HTTP response (e.g., 200) containing a
 GenericBatchTokenResponse, with the content type set as
 "application/private-token-generic-batch-response". Clients <span class="bcp14">MUST</span> ignore the
 content unless the status code is 2xx and the content type is
-"application/private-token-generic-batch-response".<a href="#section-8.2-6" class="pilcrow">¶</a></p>
-<div class="alignLeft art-text artwork" id="section-8.2-7">
+"application/private-token-generic-batch-response".<a href="#section-8.2-7" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="section-8.2-8">
 <pre>
 HTTP/1.1 200 OK
 Content-Type: application/private-token-generic-batch-response
 Content-Length: &lt;Length of GenericBatchTokenResponse&gt;
 
 &lt;Bytes containing the GenericBatchTokenResponse&gt;
-</pre><a href="#section-8.2-7" class="pilcrow">¶</a>
+</pre><a href="#section-8.2-8" class="pilcrow">¶</a>
 </div>
 </section>
 </div>
@@ -2020,9 +2023,9 @@ matching TokenRequest and the procedure defined by the token type.<a href="#sect
         <h3 id="name-amortized-privately-verifiab">
 <a href="#section-9.1" class="section-number selfRef">9.1. </a><a href="#name-amortized-privately-verifiab" class="section-name selfRef">Amortized Privately Verifiable Token Batch Issuance</a>
         </h3>
-<p id="section-9.1-1">Implementors should be aware of the security considerations described in <span>[<a href="#OPRF" class="cite xref">OPRF</a>], <a href="https://rfc-editor.org/rfc/rfc9497#section-7.2.3" class="relref">Section 7.2.3</a></span> and implement mitigation mechanisms. Applications can mitigate
-this issue by limiting the number of Clients and limiting the number of token
-requests per Client per key.<a href="#section-9.1-1" class="pilcrow">¶</a></p>
+<p id="section-9.1-1">Implementors should be aware of the security considerations described in
+<span><a href="https://rfc-editor.org/rfc/rfc9497#section-7.2.3" class="relref">Section 7.2.3</a> of [<a href="#OPRF" class="cite xref">OPRF</a>]</span>. For the purposes of rate limiting and key rotation,
+a batch of Nr tokens counts as Nr evaluations.<a href="#section-9.1-1" class="pilcrow">¶</a></p>
 <p id="section-9.1-2">An Issuer can use the same key for single-token and amortized issuance of the
 same token type, for instance while its Clients gradually adopt batching. These
 limits then apply to the tokens issued under that key in both modes combined.
@@ -2120,7 +2123,7 @@ following entry:<a href="#section-11.1-2" class="pilcrow">¶</a></p>
             <p id="section-11.1-3.11.1">Change controller: IETF<a href="#section-11.1-3.11.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-11.1-3.12">
-            <p id="section-11.1-3.12.1">Reference: RFC XXXX, <span>[<a href="#RFC9578" class="cite xref">RFC9578</a>], <a href="https://rfc-editor.org/rfc/rfc9578#section-5" class="relref">Section 5</a></span><a href="#section-11.1-3.12.1" class="pilcrow">¶</a></p>
+            <p id="section-11.1-3.12.1">Reference: RFC XXXX, <a href="#ristretto255-token-type" class="auto internal xref">Section 6</a><a href="#section-11.1-3.12.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-11.1-3.13">
             <p id="section-11.1-3.13.1">Notes: None<a href="#section-11.1-3.13.1" class="pilcrow">¶</a></p>
@@ -4318,7 +4321,7 @@ type 0x0001
   using SerializeScalar from <span><a href="https://rfc-editor.org/rfc/rfc9497#section-2.1" class="relref">Section 2.1</a> of [<a href="#OPRF" class="cite xref">OPRF</a>]</span> and represented as a
   hexadecimal string.
 - token: The output Token from the protocol, represented as a hexadecimal
-  string.<a href="#appendix-A.4-2.1.2" class="pilcrow">¶</a></p>
+  string, or <code>absent</code> if the token was not issued.<a href="#appendix-A.4-2.1.2" class="pilcrow">¶</a></p>
 <p id="appendix-A.4-2.1.3">
 type 0x0002
 - skS: The PEM-encoded PKCS#8 RSA Issuer Private Key used for signing tokens,
@@ -4379,7 +4382,7 @@ vector is the following:<a href="#appendix-A.4-3" class="pilcrow">¶</a></p>
             <p id="appendix-A.4-4.5.1">Test vector 5: [0x0001, 0x0002]<a href="#appendix-A.4-4.5.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="appendix-A.4-4.6">
-            <p id="appendix-A.4-4.6.1">Test vector 6: [0x0001, 0x0002]<a href="#appendix-A.4-4.6.1" class="pilcrow">¶</a></p>
+            <p id="appendix-A.4-4.6.1">Test vector 6: [0x0001, 0x0002], with only the second token issued<a href="#appendix-A.4-4.6.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="appendix-A.4-4.7">
             <p id="appendix-A.4-4.7.1">Test vector 7: [0x0002, 0x0001]<a href="#appendix-A.4-4.7.1" class="pilcrow">¶</a></p>
@@ -4961,11 +4964,7 @@ issuance:
     f98f5b32c3
     blind: ccb1a833c28efff813ec2de76d4bd325874da893e8116d583ad3c6
     48341398560a6a2c1b64c52b4ea9ea97b4e1f24e54
-    token: 0001b771dc02997c71738e631f7f52e1f786e9c80eb51e9ed54a13
-    02fbf98f5b32c3c605cc17c7449af46256832938618c13b44148d3ba19c13
-    5c0e992dc15463a626b2e907957aaa5def3d775fa880539bed74e2c2f8fb6
-    3f80b64624844b9053737a28749068a0a33347af11be755343eb7e23bd1fb
-    6b18539ae4ce776ead2c340e8ffc496583950c2672683568f78423b
+    token: absent
   - type: 0002
     skS: 2d2d2d2d2d424547494e2050524956415445204b45592d2d2d2d2d0a
     4d494945764149424144414e42676b71686b6947397730424151454641415
@@ -5071,19 +5070,15 @@ token_request: 4137000173039e6793ea9ad36c05b19247a450f78c9a6598f0
 d3f568952978404454a9022fa1d078478073a7615ffa6ebeda95621c140759867
 15e0b25ecee559b0e78e0074b297632f536faca4fba86e6f7d6062520dfa47283
 996ff2a297be0eea01cf4c37b575f64d9a65a5140f40d37a8223bc4c
-token_response: 419701000102960715043dcddc055f5805a41e2fc119ee58c
-d8d0fd057fb9dd9d6b6adc97f5d3b6c46fe36cf6fdcbc73c6aa049a04bdc6d824
-fc505b2683b9d1b023324fb3a87282fbb7d8ac5f95611426bb1e9d37909b6304e
-19743c4c5276aa6c8182bc9f5b7ab71f31aa75bd0aa587f16ca093ab1ba1f7a17
-0e1d16df59a598bb64e6a97fd8cca72a87ed8b2eaea501c7a1ef5ac001000297c
-fa38a3fab7aff07a6f1ad9c022692309c76aa657149afdac4cc4dce735b415ea3
-0c9ba4b04f3320542e2c4f5af190af826ae264b6cf3abdd0a559cf8868ed5490f
-f9d21e04a8ae12eaa95adf28293e1b27425e02e2539caebf5849b281b2475084b
-daa2bf368d7cb0e6126092540aa5511db0f507249be6af93e4c2745db6d6689ea
-c80e499e2c54e392e17be76a4c3441e66bb5ba608a5b32f102ad434c691e82828
-946d1dd3587f68acde191f4d7933f3f5649ef5255e4f8b6a1fddc85974603e5c5
-ff87a9f6209f1aeb7b01919e751da5de3341ba8044f5419fb2fb6125b08a27ac0
-185a976d82ecb5fd6cc0508f96ff8290939e869641907cc8b60186
+token_response: 41040001000297cfa38a3fab7aff07a6f1ad9c022692309c7
+6aa657149afdac4cc4dce735b415ea30c9ba4b04f3320542e2c4f5af190af826a
+e264b6cf3abdd0a559cf8868ed5490ff9d21e04a8ae12eaa95adf28293e1b2742
+5e02e2539caebf5849b281b2475084bdaa2bf368d7cb0e6126092540aa5511db0
+f507249be6af93e4c2745db6d6689eac80e499e2c54e392e17be76a4c3441e66b
+b5ba608a5b32f102ad434c691e82828946d1dd3587f68acde191f4d7933f3f564
+9ef5255e4f8b6a1fddc85974603e5c5ff87a9f6209f1aeb7b01919e751da5de33
+41ba8044f5419fb2fb6125b08a27ac0185a976d82ecb5fd6cc0508f96ff829093
+9e869641907cc8b60186
 
 // Test vector 7:
 issuance:
