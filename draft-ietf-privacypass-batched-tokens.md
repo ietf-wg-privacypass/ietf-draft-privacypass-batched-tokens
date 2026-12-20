@@ -224,7 +224,8 @@ Clients obtain the Issuer Request URL and keys as described in
 {{Section 4 of !RFC9578}}. The request media type identifies the variant.
 Batching leaves this configuration unchanged. Whether an Issuer supports
 either variant, and how many tokens it issues per batch, is deployment
-specific.
+specific. An Issuer can communicate its batch size limit to Clients through
+out-of-band configuration. This limit can change over time.
 
 # VOPRF(ristretto255, SHA-512) Token Type {#ristretto255-token-type}
 
@@ -323,8 +324,8 @@ Content-Length: <Length of AmortizedBatchTokenRequest>
 ~~~
 
 How the Client reacts upon receiving a 415, 422, or other failure response is left to
-deployments. For instance, it may fall back to single-token issuance if the
-Issuer supports it for the requested token type.
+deployments. For instance, it may retry with a smaller batch or fall back
+to single-token issuance if the Issuer supports it for the requested token type.
 
 ## Issuer-to-Client Response {#issuer-to-client-response}
 
@@ -579,15 +580,18 @@ Content-Length: <Length of GenericBatchTokenRequest>
 ~~~
 
 How the Client reacts upon receiving a 415, 422, or other failure response is left to
-deployments. For instance, it may fall back to single-token issuance if the
-Issuer supports it for the requested token type.
+deployments. For instance, it may retry with a smaller batch or fall back
+to single-token issuance if the Issuer supports it for the requested token type.
 
 ## Issuer-to-Client Response {#generic-issuer-to-client-response}
 
 If the request Content-Type is not
 "application/private-token-generic-batch-request" or the Issuer does not support
-that media type, it rejects the request. The Issuer then tries to deserialize
-the first 2 bytes of the i-th element of
+that media type, it rejects the request. If
+GenericBatchTokenRequest.generic_token_requests is empty, the Issuer rejects
+the request.
+
+The Issuer then tries to deserialize the first 2 bytes of the i-th element of
 GenericBatchTokenRequest.generic_token_requests. If this is not a token type the
 Issuer supports, the Issuer rejects the request, as it cannot determine where
 the next element starts.
@@ -660,10 +664,9 @@ matching TokenRequest and the procedure defined by the token type.
 
 ## Amortized Privately Verifiable Token Batch Issuance
 
-Implementors should be aware of the security considerations described in {{OPRF,
-Section 7.2.3}} and implement mitigation mechanisms. Applications can mitigate
-this issue by limiting the number of Clients and limiting the number of token
-requests per Client per key.
+Implementors should be aware of the security considerations described in
+{{Section 7.2.3 of OPRF}}. For the purposes of rate limiting and key rotation,
+a batch of Nr tokens counts as Nr evaluations.
 
 An Issuer can use the same key for single-token and amortized issuance of the
 same token type, for instance while its Clients gradually adopt batching. These
@@ -728,7 +731,7 @@ following entry:
 * Nk: 64
 * Nid: 32
 * Change controller: IETF
-* Reference: RFC XXXX, {{RFC9578, Section 5}}
+* Reference: RFC XXXX, {{ristretto255-token-type}}
 * Notes: None
 
 ## Media Types
@@ -2625,7 +2628,7 @@ The test vector below lists the following values:
     using SerializeScalar from {{Section 2.1 of OPRF}} and represented as a
     hexadecimal string.
   - token: The output Token from the protocol, represented as a hexadecimal
-    string.
+    string, or `absent` if the token was not issued.
 
   type 0x0002
   - skS: The PEM-encoded PKCS#8 RSA Issuer Private Key used for signing tokens,
@@ -2672,7 +2675,7 @@ vector is the following:
 - Test vector 3: [0x0001, 0x0001]
 - Test vector 4: [0x0002, 0x0002]
 - Test vector 5: [0x0001, 0x0002]
-- Test vector 6: [0x0001, 0x0002]
+- Test vector 6: [0x0001, 0x0002], with only the second token issued
 - Test vector 7: [0x0002, 0x0001]
 - Test vector 8: [0x0001, 0x0002, 0x0005, 0x0002]
 
@@ -3248,11 +3251,7 @@ issuance:
     f98f5b32c3
     blind: ccb1a833c28efff813ec2de76d4bd325874da893e8116d583ad3c6
     48341398560a6a2c1b64c52b4ea9ea97b4e1f24e54
-    token: 0001b771dc02997c71738e631f7f52e1f786e9c80eb51e9ed54a13
-    02fbf98f5b32c3c605cc17c7449af46256832938618c13b44148d3ba19c13
-    5c0e992dc15463a626b2e907957aaa5def3d775fa880539bed74e2c2f8fb6
-    3f80b64624844b9053737a28749068a0a33347af11be755343eb7e23bd1fb
-    6b18539ae4ce776ead2c340e8ffc496583950c2672683568f78423b
+    token: absent
   - type: 0002
     skS: 2d2d2d2d2d424547494e2050524956415445204b45592d2d2d2d2d0a
     4d494945764149424144414e42676b71686b6947397730424151454641415
@@ -3358,19 +3357,15 @@ token_request: 4137000173039e6793ea9ad36c05b19247a450f78c9a6598f0
 d3f568952978404454a9022fa1d078478073a7615ffa6ebeda95621c140759867
 15e0b25ecee559b0e78e0074b297632f536faca4fba86e6f7d6062520dfa47283
 996ff2a297be0eea01cf4c37b575f64d9a65a5140f40d37a8223bc4c
-token_response: 419701000102960715043dcddc055f5805a41e2fc119ee58c
-d8d0fd057fb9dd9d6b6adc97f5d3b6c46fe36cf6fdcbc73c6aa049a04bdc6d824
-fc505b2683b9d1b023324fb3a87282fbb7d8ac5f95611426bb1e9d37909b6304e
-19743c4c5276aa6c8182bc9f5b7ab71f31aa75bd0aa587f16ca093ab1ba1f7a17
-0e1d16df59a598bb64e6a97fd8cca72a87ed8b2eaea501c7a1ef5ac001000297c
-fa38a3fab7aff07a6f1ad9c022692309c76aa657149afdac4cc4dce735b415ea3
-0c9ba4b04f3320542e2c4f5af190af826ae264b6cf3abdd0a559cf8868ed5490f
-f9d21e04a8ae12eaa95adf28293e1b27425e02e2539caebf5849b281b2475084b
-daa2bf368d7cb0e6126092540aa5511db0f507249be6af93e4c2745db6d6689ea
-c80e499e2c54e392e17be76a4c3441e66bb5ba608a5b32f102ad434c691e82828
-946d1dd3587f68acde191f4d7933f3f5649ef5255e4f8b6a1fddc85974603e5c5
-ff87a9f6209f1aeb7b01919e751da5de3341ba8044f5419fb2fb6125b08a27ac0
-185a976d82ecb5fd6cc0508f96ff8290939e869641907cc8b60186
+token_response: 41040001000297cfa38a3fab7aff07a6f1ad9c022692309c7
+6aa657149afdac4cc4dce735b415ea30c9ba4b04f3320542e2c4f5af190af826a
+e264b6cf3abdd0a559cf8868ed5490ff9d21e04a8ae12eaa95adf28293e1b2742
+5e02e2539caebf5849b281b2475084bdaa2bf368d7cb0e6126092540aa5511db0
+f507249be6af93e4c2745db6d6689eac80e499e2c54e392e17be76a4c3441e66b
+b5ba608a5b32f102ad434c691e82828946d1dd3587f68acde191f4d7933f3f564
+9ef5255e4f8b6a1fddc85974603e5c5ff87a9f6209f1aeb7b01919e751da5de33
+41ba8044f5419fb2fb6125b08a27ac0185a976d82ecb5fd6cc0508f96ff829093
+9e869641907cc8b60186
 
 // Test vector 7:
 issuance:
