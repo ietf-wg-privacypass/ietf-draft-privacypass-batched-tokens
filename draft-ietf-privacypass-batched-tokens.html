@@ -1049,7 +1049,7 @@ svg {
 </tr></thead>
 <tfoot><tr>
 <td class="left">Robert, et al.</td>
-<td class="center">Expires 23 June 2027</td>
+<td class="center">Expires 25 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1062,12 +1062,12 @@ svg {
 <dd class="internet-draft">draft-ietf-privacypass-batched-tokens-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-12-20" class="published">20 December 2026</time>
+<time datetime="2026-12-22" class="published">22 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Standards Track</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-06-23">23 June 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-25">25 June 2027</time></dd>
 <dt class="label-authors">Authors:</dt>
 <dd class="authors">
 <div class="author">
@@ -1111,7 +1111,7 @@ one token at a time and for Issuers to issue more than one token at a time.<a hr
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 23 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 25 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1279,98 +1279,134 @@ one token at a time and for Issuers to issue more than one token at a time.<a hr
 <a href="#section-1" class="section-number selfRef">1. </a><a href="#name-change-log" class="section-name selfRef">Change Log:</a>
       </h2>
 <p id="section-1-1">RFC EDITOR PLEASE DELETE THIS SECTION.<a href="#section-1-1" class="pilcrow">¶</a></p>
-<p id="section-1-2">draft-10<a href="#section-1-2" class="pilcrow">¶</a></p>
+<p id="section-1-2">draft-12<a href="#section-1-2" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-1-3.1">
-          <p id="section-1-3.1.1">Update HTTP status handling, partial issuance, and caching guidance<a href="#section-1-3.1.1" class="pilcrow">¶</a></p>
+          <p id="section-1-3.1.1">Clarify batch size limits and Client fallback behavior<a href="#section-1-3.1.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="section-1-3.2">
-          <p id="section-1-3.2.1">Accept non-minimal variable-length integer encodings<a href="#section-1-3.2.1" class="pilcrow">¶</a></p>
+          <p id="section-1-3.2.1">Reject empty generic batch requests<a href="#section-1-3.2.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="section-1-3.3">
-          <p id="section-1-3.3.1">Clarify issuance roles, finalization, and shared-key limits<a href="#section-1-3.3.1" class="pilcrow">¶</a></p>
+          <p id="section-1-3.3.1">Clarify rate limiting and key rotation for amortized issuance<a href="#section-1-3.3.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="section-1-3.4">
-          <p id="section-1-3.4.1">Add batching privacy considerations and fix editorial issues<a href="#section-1-3.4.1" class="pilcrow">¶</a></p>
+          <p id="section-1-3.4.1">Fix the IANA reference for token type 0x0005<a href="#section-1-3.4.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-1-3.5">
+          <p id="section-1-3.5.1">Correct generic issuance test vector 6 to show partial issuance<a href="#section-1-3.5.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
-<p id="section-1-4">draft-09<a href="#section-1-4" class="pilcrow">¶</a></p>
+<p id="section-1-4">draft-11<a href="#section-1-4" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-1-5.1">
-          <p id="section-1-5.1.1">Update references and clarify token type registration<a href="#section-1-5.1.1" class="pilcrow">¶</a></p>
+          <p id="section-1-5.1.1">Make RFC9576 a normative reference<a href="#section-1-5.1.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="section-1-5.2">
-          <p id="section-1-5.2.1">Clarify security considerations for generic batching<a href="#section-1-5.2.1" class="pilcrow">¶</a></p>
+          <p id="section-1-5.2.1">Specify the use of token type 0x0005 with the RFC9578 issuance protocol<a href="#section-1-5.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-1-5.3">
+          <p id="section-1-5.3.1">Clarify request validation, response validation, and finalization<a href="#section-1-5.3.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-1-5.4">
+          <p id="section-1-5.4.1">Expand security and privacy considerations<a href="#section-1-5.4.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-1-5.5">
+          <p id="section-1-5.5.1">Align terminology and fix editorial issues<a href="#section-1-5.5.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
-<p id="section-1-6">draft-08<a href="#section-1-6" class="pilcrow">¶</a></p>
+<p id="section-1-6">draft-10<a href="#section-1-6" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-1-7.1">
-          <p id="section-1-7.1.1">Fix indentation<a href="#section-1-7.1.1" class="pilcrow">¶</a></p>
+          <p id="section-1-7.1.1">Update HTTP status handling, partial issuance, and caching guidance<a href="#section-1-7.1.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="section-1-7.2">
-          <p id="section-1-7.2.1">Add pkS as an argument in BlindEvaluateBatch function definition<a href="#section-1-7.2.1" class="pilcrow">¶</a></p>
+          <p id="section-1-7.2.1">Accept non-minimal variable-length integer encodings<a href="#section-1-7.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-1-7.3">
+          <p id="section-1-7.3.1">Clarify issuance roles, finalization, and shared-key limits<a href="#section-1-7.3.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-1-7.4">
+          <p id="section-1-7.4.1">Add batching privacy considerations and fix editorial issues<a href="#section-1-7.4.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
-<p id="section-1-8">draft-07<a href="#section-1-8" class="pilcrow">¶</a></p>
+<p id="section-1-8">draft-09<a href="#section-1-8" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-1-9.1">
-          <p id="section-1-9.1.1">Add some precision on linear cost of amortized batched tokens<a href="#section-1-9.1.1" class="pilcrow">¶</a></p>
+          <p id="section-1-9.1.1">Update references and clarify token type registration<a href="#section-1-9.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-1-9.2">
+          <p id="section-1-9.2.1">Clarify security considerations for generic batching<a href="#section-1-9.2.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
-<p id="section-1-10">draft-06<a href="#section-1-10" class="pilcrow">¶</a></p>
+<p id="section-1-10">draft-08<a href="#section-1-10" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-1-11.1">
-          <p id="section-1-11.1.1">Address various review comments<a href="#section-1-11.1.1" class="pilcrow">¶</a></p>
+          <p id="section-1-11.1.1">Fix indentation<a href="#section-1-11.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-1-11.2">
+          <p id="section-1-11.2.1">Add pkS as an argument in BlindEvaluateBatch function definition<a href="#section-1-11.2.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
-<p id="section-1-12">draft-05<a href="#section-1-12" class="pilcrow">¶</a></p>
+<p id="section-1-12">draft-07<a href="#section-1-12" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-1-13.1">
-          <p id="section-1-13.1.1">Address various review comments<a href="#section-1-13.1.1" class="pilcrow">¶</a></p>
+          <p id="section-1-13.1.1">Add some precision on linear cost of amortized batched tokens<a href="#section-1-13.1.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
-<p id="section-1-14">draft-04<a href="#section-1-14" class="pilcrow">¶</a></p>
+<p id="section-1-14">draft-06<a href="#section-1-14" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-1-15.1">
-          <p id="section-1-15.1.1">Rename the issuance variants<a href="#section-1-15.1.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="section-1-15.2">
-          <p id="section-1-15.2.1">Clarify media types<a href="#section-1-15.2.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="section-1-15.3">
-          <p id="section-1-15.3.1">Make generic issuance more generic byt prefixing requests &amp; responses with token type<a href="#section-1-15.3.1" class="pilcrow">¶</a></p>
+          <p id="section-1-15.1.1">Address various review comments<a href="#section-1-15.1.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
-<p id="section-1-16">draft-03<a href="#section-1-16" class="pilcrow">¶</a></p>
+<p id="section-1-16">draft-05<a href="#section-1-16" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-1-17.1">
-          <p id="section-1-17.1.1">Arbitrary token types<a href="#section-1-17.1.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="section-1-17.2">
-          <p id="section-1-17.2.1">Error code 400 aligned with RFC9578 and replaced by error code 422<a href="#section-1-17.2.1" class="pilcrow">¶</a></p>
+          <p id="section-1-17.1.1">Address various review comments<a href="#section-1-17.1.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
-<p id="section-1-18">draft-02<a href="#section-1-18" class="pilcrow">¶</a></p>
+<p id="section-1-18">draft-04<a href="#section-1-18" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-1-19.1">
-          <p id="section-1-19.1.1">Renaming TokenRequest to BatchTokenRequest and TokenResponse to
-BatchTokenResponse<a href="#section-1-19.1.1" class="pilcrow">¶</a></p>
+          <p id="section-1-19.1.1">Rename the issuance variants<a href="#section-1-19.1.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="section-1-19.2">
-          <p id="section-1-19.2.1">IANA: Media types for BatchTokenRequest and BatchTokenResponse<a href="#section-1-19.2.1" class="pilcrow">¶</a></p>
+          <p id="section-1-19.2.1">Clarify media types<a href="#section-1-19.2.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="section-1-19.3">
-          <p id="section-1-19.3.1">IANA: Expand Token Type registry entry<a href="#section-1-19.3.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="section-1-19.4">
-          <p id="section-1-19.4.1">Various editorial fixes<a href="#section-1-19.4.1" class="pilcrow">¶</a></p>
+          <p id="section-1-19.3.1">Make generic issuance more generic byt prefixing requests &amp; responses with token type<a href="#section-1-19.3.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
-<p id="section-1-20">draft-01<a href="#section-1-20" class="pilcrow">¶</a></p>
+<p id="section-1-20">draft-03<a href="#section-1-20" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-1-21.1">
-          <p id="section-1-21.1.1">Initial WG document version<a href="#section-1-21.1.1" class="pilcrow">¶</a></p>
+          <p id="section-1-21.1.1">Arbitrary token types<a href="#section-1-21.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-1-21.2">
+          <p id="section-1-21.2.1">Error code 400 aligned with RFC9578 and replaced by error code 422<a href="#section-1-21.2.1" class="pilcrow">¶</a></p>
+</li>
+      </ul>
+<p id="section-1-22">draft-02<a href="#section-1-22" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-1-23.1">
+          <p id="section-1-23.1.1">Renaming TokenRequest to BatchTokenRequest and TokenResponse to
+BatchTokenResponse<a href="#section-1-23.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-1-23.2">
+          <p id="section-1-23.2.1">IANA: Media types for BatchTokenRequest and BatchTokenResponse<a href="#section-1-23.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-1-23.3">
+          <p id="section-1-23.3.1">IANA: Expand Token Type registry entry<a href="#section-1-23.3.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-1-23.4">
+          <p id="section-1-23.4.1">Various editorial fixes<a href="#section-1-23.4.1" class="pilcrow">¶</a></p>
+</li>
+      </ul>
+<p id="section-1-24">draft-01<a href="#section-1-24" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-1-25.1">
+          <p id="section-1-25.1.1">Initial WG document version<a href="#section-1-25.1.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 </section>
