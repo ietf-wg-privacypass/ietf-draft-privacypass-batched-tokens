@@ -45,6 +45,22 @@ one token at a time and for Issuers to issue more than one token at a time.
 
 RFC EDITOR PLEASE DELETE THIS SECTION.
 
+draft-12
+
+ - Clarify batch size limits and Client fallback behavior
+ - Reject empty generic batch requests
+ - Clarify rate limiting and key rotation for amortized issuance
+ - Fix the IANA reference for token type 0x0005
+ - Correct generic issuance test vector 6 to show partial issuance
+
+draft-11
+
+ - Make RFC9576 a normative reference
+ - Specify the use of token type 0x0005 with the RFC9578 issuance protocol
+ - Clarify request validation, response validation, and finalization
+ - Expand security and privacy considerations
+ - Align terminology and fix editorial issues
+
 draft-10
 
  - Update HTTP status handling, partial issuance, and caching guidance
